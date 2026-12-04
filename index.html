@@ -3,193 +3,249 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mess & Expense Calculator</title>
+    <title>Sha'z Mess Calculation</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         :root {
-            --primary-grad: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-            --navy: #0f172a;
-            --blue: #1e3a8a;
-            --accent: #2563eb;
+            --primary: #1e3a8a;
+            --primary-dark: #0f172a;
+            --accent: #3b82f6;
             --bg: #f1f5f9;
             --card: #ffffff;
             --text: #1e293b;
             --muted: #64748b;
             --border: #cbd5e1;
-            --red: #dc2626;
-            --green: #16a34a;
+            --danger: #dc2626;
+            --success: #16a34a;
         }
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background: var(--bg); margin: 0; padding: 12px; color: var(--text); }
-        .app-container { max-width: 520px; margin: 0 auto; background: var(--card); border-radius: 16px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08); overflow: hidden; }
+        .app-container { max-width: 480px; margin: auto; }
         
-        /* App Top Header */
-        .app-header { background: var(--primary-grad); color: #fff; padding: 18px 16px; text-align: center; }
-        .app-header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.4px; }
-        .app-header p { margin: 4px 0 0; font-size: 12px; color: #cbd5e1; }
+        /* Top Bar with Help Button */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 0 4px;
+        }
+        .app-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--primary-dark);
+            letter-spacing: 0.3px;
+        }
+        .help-icon-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: #fff;
+            border: none;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+        }
 
-        .content { padding: 16px; }
+        /* 2 Second Welcome Toast */
+        .welcome-toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 3000;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            white-space: nowrap;
+        }
+        .welcome-toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
 
-        /* Category Tabs */
-        .tabs { display: flex; background: #e2e8f0; border-radius: 10px; padding: 4px; margin-bottom: 16px; }
-        .tab-btn { flex: 1; padding: 10px; border: none; background: transparent; border-radius: 8px; font-weight: 700; font-size: 14px; color: var(--muted); cursor: pointer; transition: all 0.2s; }
-        .tab-btn.active { background: #fff; color: var(--navy); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .card { background: var(--card); border-radius: 14px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 14px; }
+        
+        /* Tabs */
+        .tabs { display: flex; background: #e2e8f0; border-radius: 10px; padding: 4px; margin-bottom: 14px; }
+        .tab { flex: 1; text-align: center; padding: 10px; font-weight: 700; font-size: 14px; border-radius: 8px; cursor: pointer; color: var(--muted); transition: 0.2s; }
+        .tab.active { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(30, 58, 138, 0.3); }
 
         /* Form Inputs */
         .form-group { margin-bottom: 12px; }
-        label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.3px; }
-        .req { color: var(--red); }
-        input[type="text"], input[type="number"], select {
-            width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px;
-            font-size: 15px; color: var(--text); background: #fff; outline: none; transition: border-color 0.2s;
-        }
+        label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .req { color: var(--danger); }
+        input, select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; color: var(--text); background: #fff; outline: none; }
         input:focus, select:focus { border-color: var(--accent); }
-        
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-        /* Members Section */
-        .members-header { display: grid; grid-template-columns: 2.2fr 0.9fr 1.3fr 34px; gap: 6px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 14px 0 6px; padding: 0 2px; }
-        .member-row { display: grid; grid-template-columns: 2.2fr 0.9fr 1.3fr 34px; gap: 6px; margin-bottom: 8px; align-items: center; }
-        .member-row input { padding: 9px 8px; font-size: 14px; border-radius: 8px; }
-        .member-row input[type="number"] { text-align: center; }
-        .btn-del { background: #fee2e2; color: var(--red); border: none; border-radius: 8px; height: 38px; width: 34px; font-weight: bold; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        
+        /* Member List */
+        .list-header { display: grid; grid-template-columns: 2.2fr 0.9fr 1.2fr 32px; gap: 6px; font-size: 11px; font-weight: 700; color: var(--muted); padding: 0 2px 6px; text-transform: uppercase; }
+        .member-row { display: grid; grid-template-columns: 2.2fr 0.9fr 1.2fr 32px; gap: 6px; margin-bottom: 8px; align-items: center; }
+        .member-row input { padding: 8px 6px; font-size: 13px; text-align: center; }
+        .member-row input.m-name { text-align: left; padding-left: 8px; }
+        .btn-del { background: #fee2e2; color: var(--danger); border: none; border-radius: 8px; height: 35px; font-weight: bold; cursor: pointer; font-size: 14px; }
+
         /* Buttons */
-        .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; transition: opacity 0.2s; }
-        .btn:active { opacity: 0.85; }
-        .btn-add { background: #eff6ff; color: var(--accent); border: 1.5px dashed #93c5fd; margin-top: 4px; }
-        .btn-row { display: flex; gap: 8px; margin-top: 12px; }
-        .btn-clear { background: #e2e8f0; color: #334155; flex: 1; }
-        .btn-calc { background: var(--primary-grad); color: #fff; flex: 2; font-size: 15px; box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25); }
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn-add { background: #eff6ff; color: var(--primary); border: 1.5px dashed #93c5fd; margin-bottom: 12px; }
+        .btn-calc { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; font-size: 15px; box-shadow: 0 4px 10px rgba(30, 58, 138, 0.3); }
+        .btn-clear { background: #f8fafc; color: var(--muted); border: 1px solid var(--border); margin-top: 8px; font-size: 13px; padding: 9px; }
 
-        /* Custom Notification Banner / Modal */
-        .custom-toast-overlay {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px);
-            display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
-        }
-        .custom-toast-box {
-            width: 100%; max-width: 380px; background: #fff; border-radius: 16px;
-            overflow: hidden; box-shadow: 0 20px 35px rgba(15, 23, 42, 0.35);
-            animation: popIn 0.2s ease-out;
-        }
-        @keyframes popIn {
-            from { transform: scale(0.92); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-        .custom-toast-header {
-            background: var(--primary-grad); color: #fff; padding: 14px 16px;
-            display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px;
-        }
-        .custom-toast-header .icon {
-            background: rgba(255,255,255,0.18); width: 26px; height: 26px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; font-size: 14px;
-        }
-        .custom-toast-body {
-            padding: 18px 16px; font-size: 14px; line-height: 1.5; color: #1e293b; font-weight: 500;
-        }
-        .custom-toast-footer {
-            padding: 0 16px 16px; text-align: right;
-        }
-        .custom-toast-btn {
-            background: var(--primary-grad); color: #fff; border: none; border-radius: 9px;
-            padding: 10px 24px; font-weight: 700; font-size: 14px; cursor: pointer; width: 100%;
-        }
-
-        /* Exported Statement Card */
-        #report-wrapper { margin-top: 20px; display: none; }
-        #report-card {
-            background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 12px; overflow: hidden;
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-        }
-        .rep-banner {
-            background: var(--primary-grad); color: #ffffff; padding: 18px 16px; text-align: center;
-        }
-        .rep-group { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; margin: 0; text-transform: uppercase; }
-        .rep-sub { font-size: 13px; color: #e2e8f0; margin-top: 5px; font-weight: 600; letter-spacing: 0.3px; }
+        /* Professional Statement Report */
+        #report-wrapper { display: none; margin-top: 16px; }
+        #report-box { background: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
         
-        .rep-stats {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-            background: #e0e7ff; padding: 12px 14px; border-bottom: 1.5px solid #c7d2fe;
-        }
-        .stat-box {
-            background: #ffffff; padding: 9px 10px; border-radius: 8px; text-align: center;
-            border: 1px solid #c7d2fe; box-shadow: 0 1px 3px rgba(30, 58, 138, 0.06);
-        }
-        .stat-label { font-size: 10px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; }
+        .rep-banner { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #ffffff; padding: 18px 16px; text-align: center; }
+        .rep-banner h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
+        .rep-banner .rep-sub { display: inline-block; margin-top: 6px; background: rgba(255,255,255,0.18); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 0.4px; }
+
+        .rep-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; background: #e0e7ff; border-bottom: 2px solid #c7d2fe; }
+        .stat-box { background: #ffffff; padding: 10px 12px; border-radius: 8px; border-left: 4px solid #1e3a8a; box-shadow: 0 2px 4px rgba(0,0,0,0.04); }
+        .stat-label { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; }
         .stat-val { font-size: 16px; font-weight: 800; color: #0f172a; margin-top: 2px; }
 
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th {
-            background: #1e293b; color: #ffffff; font-weight: 700; font-size: 11px;
-            text-transform: uppercase; letter-spacing: 0.4px; padding: 10px 8px; text-align: right;
-        }
+        th { background: #1e293b; color: #ffffff; padding: 10px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; text-align: right; }
         th:first-child { text-align: left; padding-left: 14px; }
         th:last-child { padding-right: 14px; }
         
         td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: 600; color: #1e293b; }
-        td:first-child { text-align: left; padding-left: 14px; font-weight: 700; color: #0f172a; }
-        td:last-child { padding-right: 14px; font-weight: 800; }
+        td:first-child { text-align: left; padding-left: 14px; font-weight: 700; }
+        td:last-child { padding-right: 14px; }
         
-        tbody tr:nth-child(odd) { background-color: #ffffff; }
-        tbody tr:nth-child(even) { background-color: #f1f5f9; }
-        
-        tfoot tr { background-color: #e2e8f0 !important; border-top: 2px solid #94a3b8; }
-        tfoot td { font-weight: 800; color: #0f172a; padding: 10px 8px; border-bottom: none; }
-        tfoot td:first-child { padding-left: 14px; }
-        tfoot td:last-child { padding-right: 14px; }
+        tbody tr:nth-child(even) { background: #f0f5ff; }
+        tbody tr:nth-child(odd) { background: #ffffff; }
 
-        .bal-pay { color: var(--red); }
-        .bal-get { color: var(--green); }
-        .bal-zero { color: #475569; }
+        tfoot td { background: #e2e8f0; font-weight: 800; color: #0f172a; border-top: 2px solid #94a3b8; border-bottom: none; font-size: 13px; }
 
-        .rep-bottom-border {
-            height: 10px;
-            background: var(--primary-grad);
+        .rep-footer-strip {
+            height: 12px;
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
             width: 100%;
         }
 
-        /* Share Options */
-        .share-box { margin-top: 14px; }
-        .btn-share-main { background: #059669; color: #fff; font-size: 15px; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); }
-        .export-choices { display: none; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .bal-pay { color: #dc2626; font-weight: 800; }
+        .bal-get { color: #16a34a; font-weight: 800; }
+        .bal-zero { color: #64748b; font-weight: 700; }
+
+        .btn-share { background: #059669; color: #fff; margin-top: 12px; font-size: 15px; box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3); }
+
+        /* Personal Designer Label */
+        .designer-credit { text-align: center; margin-top: 18px; padding: 10px; font-size: 12px; color: var(--muted); font-weight: 600; }
+        .designer-credit span { color: var(--primary); font-weight: 800; }
+
+        /* Modals */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.65); z-index: 1000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(2px); }
+        .modal-box { background: #fff; width: 100%; max-width: 340px; border-radius: 16px; padding: 20px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.25); animation: popIn 0.2s ease-out; }
+        @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-box h3 { margin: 0 0 8px; font-size: 17px; color: var(--primary-dark); }
+        .modal-box p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+        .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .btn-jpg { background: #ea580c; color: #fff; }
         .btn-pdf { background: #dc2626; color: #fff; }
+        .btn-cancel { background: #e2e8f0; color: var(--text); margin-top: 10px; }
 
-        /* Personal Brand Footer (Hidden in Report Export) */
-        .brand-footer { text-align: center; padding: 16px 12px 20px; font-size: 12px; color: var(--muted); font-weight: 600; }
-        .brand-footer span { color: var(--navy); font-weight: 800; }
+        /* Custom Alert & Help Modal */
+        .custom-alert-box {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: #ffffff;
+            width: 100%;
+            max-width: 340px;
+            border-radius: 16px;
+            padding: 22px 20px;
+            text-align: center;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            animation: popIn 0.2s ease-out;
+        }
+        .custom-alert-box h4 {
+            margin: 0 0 10px;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #93c5fd;
+            text-transform: uppercase;
+        }
+        .custom-alert-box p {
+            margin: 0 0 18px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #f8fafc;
+            font-weight: 500;
+        }
+        .help-steps {
+            text-align: left;
+            font-size: 13px;
+            color: #e2e8f0;
+            margin: 0 0 18px;
+            padding-left: 18px;
+            line-height: 1.6;
+        }
+        .btn-alert-ok {
+            background: #ffffff;
+            color: #0f172a;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-wa-help {
+            display: block;
+            background: #25D366;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 10px;
+            padding: 11px 16px;
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
+        }
     </style>
 </head>
 <body>
 
+<div id="welcomeToast" class="welcome-toast">Sha'z Mess Calculation</div>
+
 <div class="app-container">
-    <div class="app-header">
-        <h1>Mess & Expense Splitter</h1>
-        <p>Smart Daily Expense & Balance Calculator</p>
+    <div class="top-header">
+        <div class="app-title">Sha'z Mess Calculation</div>
+        <button class="help-icon-btn" onclick="openHelpModal()" title="Help">?</button>
     </div>
 
-    <div class="content">
-        <!-- Category Switcher -->
+    <div class="card">
         <div class="tabs">
-            <button class="tab-btn active" id="tab-Mess" onclick="switchCategory('Mess')">Mess</button>
-            <button class="tab-btn" id="tab-Water" onclick="switchCategory('Water')">Water</button>
+            <div class="tab active" id="tab-mess" onclick="switchTab('mess')">Mess</div>
+            <div class="tab" id="tab-water" onclick="switchTab('water')">Water</div>
         </div>
 
-        <!-- Group Name -->
         <div class="form-group">
             <label>Group / Room Name</label>
             <input type="text" id="groupName" placeholder="Enter Room or Group Name" oninput="saveGroupName()">
         </div>
 
-        <!-- Month & Total Amount -->
-        <div class="grid-2">
+        <div class="row-2">
             <div class="form-group">
-                <label>Month <span class="req">*</span></label>
-                <select id="monthSelect" onchange="onMonthChange()">
-                    <option value="">Select Month</option>
-                </select>
+                <label>Select Month <span class="req">*</span></label>
+                <select id="monthSelect" onchange="onMonthChange()"></select>
             </div>
             <div class="form-group">
                 <label>Total Amount <span class="req">*</span></label>
@@ -197,8 +253,7 @@
             </div>
         </div>
 
-        <!-- Members List -->
-        <div class="members-header">
+        <div class="list-header">
             <div>Name</div>
             <div style="text-align:center;">Days</div>
             <div style="text-align:center;">Paid</div>
@@ -206,121 +261,147 @@
         </div>
         <div id="members-list"></div>
 
-        <button class="btn btn-add" onclick="addMember()">+ Add Member</button>
-
-        <div class="btn-row">
-            <button class="btn btn-clear" onclick="clearAmounts()">Clear</button>
-            <button class="btn btn-calc" onclick="calculateReport()">Calculate</button>
-        </div>
-
-        <!-- Report Output -->
-        <div id="report-wrapper">
-            <div id="report-card">
-                <div class="rep-banner">
-                    <div class="rep-group" id="out-group">ROOM EXPENSE</div>
-                    <div class="rep-sub" id="out-sub">Mess Statement</div>
-                </div>
-                <div class="rep-stats">
-                    <div class="stat-box">
-                        <div class="stat-label">Total Amount</div>
-                        <div class="stat-val" id="out-total">0.00</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-label">Per Day Rate</div>
-                        <div class="stat-val" id="out-rate">0.00</div>
-                    </div>
-                </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Share</th>
-                            <th>Paid</th>
-                            <th>Balance</th>
-                        </tr>
-                    </thead>
-                    <tbody id="out-tbody"></tbody>
-                    <tfoot>
-                        <tr>
-                            <td>TOTAL</td>
-                            <td id="foot-share">0.00</td>
-                            <td id="foot-paid">0.00</td>
-                            <td id="foot-bal">0.00</td>
-                        </tr>
-                    </tfoot>
-                </table>
-                <div class="rep-bottom-border"></div>
-            </div>
-
-            <div class="share-box">
-                <button class="btn btn-share-main" onclick="toggleShareOptions()">Share / Download Report</button>
-                <div class="export-choices" id="export-choices">
-                    <button class="btn btn-jpg" onclick="exportJPG()">Save as JPG</button>
-                    <button class="btn btn-pdf" onclick="exportPDF()">Save as PDF</button>
-                </div>
-            </div>
-        </div>
+        <button class="btn btn-add" onclick="addMemberRow()">+ Add Member</button>
+        <button class="btn btn-calc" onclick="calculate()">Calculate Statement</button>
+        <button class="btn btn-clear" onclick="clearAmounts()">Reset Paid & Total</button>
     </div>
 
-    <div class="brand-footer">
+    <div id="report-wrapper">
+        <div id="report-box">
+            <div class="rep-banner">
+                <h2 id="rep-group">ROOM MESS ACCOUNT</h2>
+                <div class="rep-sub" id="rep-cat-month">MESS • DECEMBER 2026</div>
+            </div>
+            <div class="rep-stats">
+                <div class="stat-box">
+                    <div class="stat-label">Total Amount</div>
+                    <div class="stat-val" id="rep-total">0.00</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Per Day Rate</div>
+                    <div class="stat-val" id="rep-rate">0.00</div>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Share</th>
+                        <th>Paid</th>
+                        <th>Balance</th>
+                    </tr>
+                </thead>
+                <tbody id="rep-body"></tbody>
+                <tfoot>
+                    <tr>
+                        <td>TOTAL</td>
+                        <td id="foot-share">0.00</td>
+                        <td id="foot-paid">0.00</td>
+                        <td id="foot-bal">0.00</td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div class="rep-footer-strip"></div>
+        </div>
+
+        <button class="btn btn-share" onclick="openShareModal()">Share / Download Report</button>
+    </div>
+
+    <div class="designer-credit">
         Designed by <span>Shamsudheen Mundrot</span>
     </div>
 </div>
 
-<!-- Custom Notification Modal -->
-<div class="custom-toast-overlay" id="custom-modal" onclick="closeModalOnBg(event)">
-    <div class="custom-toast-box">
-        <div class="custom-toast-header">
-            <div class="icon">!</div>
-            <div id="modal-title">Notice</div>
+<div class="modal-overlay" id="shareModal" onclick="closeShareModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <h3>Export Statement</h3>
+        <p>Choose a format to save or share</p>
+        <div class="modal-btns">
+            <button class="btn btn-jpg" onclick="exportJPG()">Save as JPG</button>
+            <button class="btn btn-pdf" onclick="exportPDF()">Save as PDF</button>
         </div>
-        <div class="custom-toast-body" id="modal-message"></div>
-        <div class="custom-toast-footer">
-            <button class="custom-toast-btn" onclick="closeModal()">OK</button>
-        </div>
+        <button class="btn btn-cancel" onclick="closeShareModal()">Cancel</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="helpModal" onclick="closeHelpModal(event)">
+    <div class="custom-alert-box" onclick="event.stopPropagation()">
+        <h4>How to Use & Support</h4>
+        <ul class="help-steps">
+            <li>Select <b>Mess</b> or <b>Water</b> tab and enter your Group Name.</li>
+            <li>Choose the <b>Month</b> and enter the <b>Total Amount</b>.</li>
+            <li>Enter member names, days stayed, and paid amounts (names auto-save on your phone).</li>
+            <li>Tap <b>Calculate Statement</b> and export as JPG or PDF.</li>
+        </ul>
+        <a href="https://wa.me/971545429409?text=Mess%20Calculation" target="_blank" class="btn-wa-help">
+            WhatsApp Support
+        </a>
+        <button class="btn-alert-ok" onclick="closeHelpModal()">Close</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="customAlertModal" onclick="closeCustomAlert()">
+    <div class="custom-alert-box" onclick="event.stopPropagation()">
+        <h4 id="alertTitle">Notice</h4>
+        <p id="alertMessage"></p>
+        <button class="btn-alert-ok" onclick="closeCustomAlert()">OK</button>
     </div>
 </div>
 
 <script>
-    let currentCategory = 'Mess';
+    let currentTab = 'mess';
     const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-    function showNotice(message, title = "Notice") {
-        document.getElementById('modal-title').innerText = title;
-        document.getElementById('modal-message').innerText = message;
-        document.getElementById('custom-modal').style.display = 'flex';
+    function showNotice(msg, title = "Attention") {
+        document.getElementById('alertTitle').innerText = title;
+        document.getElementById('alertMessage').innerText = msg;
+        document.getElementById('customAlertModal').style.display = 'flex';
     }
 
-    function closeModal() {
-        document.getElementById('custom-modal').style.display = 'none';
+    function closeCustomAlert() {
+        document.getElementById('customAlertModal').style.display = 'none';
     }
 
-    function closeModalOnBg(e) {
-        if (e.target.id === 'custom-modal') {
-            closeModal();
+    function openHelpModal() {
+        document.getElementById('helpModal').style.display = 'flex';
+    }
+
+    function closeHelpModal(e) {
+        if (!e || e.target.id === 'helpModal') {
+            document.getElementById('helpModal').style.display = 'none';
         }
     }
 
     window.onload = function() {
-        populateRecentMonths();
-        const savedGroup = localStorage.getItem('mess_app_group_name');
+        const toast = document.getElementById('welcomeToast');
+        setTimeout(() => toast.classList.add('show'), 100);
+        setTimeout(() => toast.classList.remove('show'), 2100);
+
+        initMonths();
+        const savedGroup = localStorage.getItem('shaz_mess_group');
         if (savedGroup) document.getElementById('groupName').value = savedGroup;
-        loadMembers('Mess');
+        loadMembers();
     };
 
-    function populateRecentMonths() {
+    function initMonths() {
         const select = document.getElementById('monthSelect');
         const now = new Date();
+        const curMonth = now.getMonth();
+        const curYear = now.getFullYear();
+
+        select.innerHTML = `<option value="">-- Select Month --</option>`;
+
         for (let i = 0; i < 3; i++) {
-            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-            const mIdx = d.getMonth();
-            const yr = d.getFullYear();
-            const daysInMonth = new Date(yr, mIdx + 1, 0).getDate();
-            const label = `${monthNames[mIdx]} ${yr}`;
-            
+            let m = curMonth - i;
+            let y = curYear;
+            if (m < 0) {
+                m += 12;
+                y -= 1;
+            }
+            const daysInMonth = new Date(y, m + 1, 0).getDate();
             const opt = document.createElement('option');
-            opt.value = JSON.stringify({ label, days: daysInMonth });
-            opt.textContent = label;
+            opt.value = `${monthNames[m]} ${y}|${daysInMonth}`;
+            opt.text = `${monthNames[m]} ${y}`;
             select.appendChild(opt);
         }
     }
@@ -328,104 +409,79 @@
     function getSelectedDays() {
         const val = document.getElementById('monthSelect').value;
         if (!val) return '';
-        try {
-            return JSON.parse(val).days;
-        } catch(e) {
-            return '';
-        }
-    }
-
-    function getSelectedMonthLabel() {
-        const val = document.getElementById('monthSelect').value;
-        if (!val) return '';
-        try {
-            return JSON.parse(val).label;
-        } catch(e) {
-            return '';
-        }
+        return parseInt(val.split('|')[1]);
     }
 
     function onMonthChange() {
         const days = getSelectedDays();
-        if (days !== '') {
-            document.querySelectorAll('.m-days').forEach(input => {
-                input.value = days;
-            });
-        }
+        document.querySelectorAll('.m-days').forEach(input => {
+            input.value = days;
+        });
     }
 
     function saveGroupName() {
-        localStorage.setItem('mess_app_group_name', document.getElementById('groupName').value);
+        localStorage.setItem('shaz_mess_group', document.getElementById('groupName').value);
     }
 
-    function switchCategory(cat) {
-        saveCurrentNames();
-        currentCategory = cat;
-        document.getElementById('tab-Mess').classList.toggle('active', cat === 'Mess');
-        document.getElementById('tab-Water').classList.toggle('active', cat === 'Water');
+    function switchTab(tab) {
+        currentTab = tab;
+        document.getElementById('tab-mess').classList.toggle('active', tab === 'mess');
+        document.getElementById('tab-water').classList.toggle('active', tab === 'water');
         document.getElementById('report-wrapper').style.display = 'none';
-        document.getElementById('export-choices').style.display = 'none';
-        loadMembers(cat);
+        document.getElementById('totalAmount').value = '';
+        loadMembers();
     }
 
-    function loadMembers(cat) {
+    function loadMembers() {
         const list = document.getElementById('members-list');
         list.innerHTML = '';
-        const saved = JSON.parse(localStorage.getItem('mess_app_members_' + cat) || '[]');
-        const defaultDays = getSelectedDays();
-        
-        if (saved.length > 0) {
-            saved.forEach(name => createMemberRow(name, defaultDays, ''));
+        const saved = JSON.parse(localStorage.getItem(`shaz_members_${currentTab}`));
+        const defDays = getSelectedDays();
+
+        if (saved && saved.length > 0) {
+            saved.forEach(name => addMemberRow(name, defDays, '', false));
         } else {
-            createMemberRow('', defaultDays, '');
-            createMemberRow('', defaultDays, '');
+            addMemberRow('', defDays, '', false);
+            addMemberRow('', defDays, '', false);
         }
     }
 
-    function createMemberRow(name = '', days = '', paid = '') {
-        const list = document.getElementById('members-list');
-        const row = document.createElement('div');
-        row.className = 'member-row';
-        row.innerHTML = `
-            <input type="text" class="m-name" placeholder="Member Name" value="${name}" oninput="saveCurrentNames()">
-            <input type="number" class="m-days" placeholder="Days" value="${days}">
+    function addMemberRow(name = '', days = null, paid = '', shouldSave = true) {
+        const defDays = days !== null ? days : getSelectedDays();
+        const div = document.createElement('div');
+        div.className = 'member-row';
+        div.innerHTML = `
+            <input type="text" class="m-name" placeholder="Member Name" value="${name}" oninput="autoSaveMembers()">
+            <input type="number" class="m-days" placeholder="Days" value="${defDays}">
             <input type="number" class="m-paid" step="0.01" placeholder="0.00" value="${paid}">
-            <button class="btn-del" onclick="removeMember(this)" title="Delete">✕</button>
+            <button class="btn-del" onclick="removeRow(this)">✕</button>
         `;
-        list.appendChild(row);
+        document.getElementById('members-list').appendChild(div);
+        if (shouldSave) autoSaveMembers();
     }
 
-    function addMember() {
-        const defaultDays = getSelectedDays();
-        createMemberRow('', defaultDays, '');
-        saveCurrentNames();
-    }
-
-    function removeMember(btn) {
+    function removeRow(btn) {
         btn.parentElement.remove();
-        saveCurrentNames();
+        autoSaveMembers();
     }
 
-    function saveCurrentNames() {
+    function autoSaveMembers() {
         const names = Array.from(document.querySelectorAll('.m-name'))
-            .map(el => el.value.trim())
-            .filter(val => val !== '');
-        localStorage.setItem('mess_app_members_' + currentCategory, JSON.stringify(names));
+            .map(input => input.value.trim())
+            .filter(name => name !== '');
+        localStorage.setItem(`shaz_members_${currentTab}`, JSON.stringify(names));
     }
 
     function clearAmounts() {
         document.getElementById('totalAmount').value = '';
-        document.querySelectorAll('.m-paid').forEach(el => el.value = '');
-        const defaultDays = getSelectedDays();
-        document.querySelectorAll('.m-days').forEach(el => el.value = defaultDays);
+        document.querySelectorAll('.m-paid').forEach(i => i.value = '');
         document.getElementById('report-wrapper').style.display = 'none';
-        document.getElementById('export-choices').style.display = 'none';
     }
 
-    function calculateReport() {
+    function calculate() {
         const monthVal = document.getElementById('monthSelect').value;
         if (!monthVal) {
-            showNotice("Please select a Month first.", "Month Required");
+            showNotice("Please select a Month before calculating.", "Month Required");
             document.getElementById('monthSelect').focus();
             return;
         }
@@ -434,126 +490,146 @@
         const totalAmt = parseFloat(totalInput.value);
 
         if (isNaN(totalAmt) || totalAmt <= 0) {
-            showNotice("Please enter a valid Total Amount.", "Total Amount Required");
+            showNotice("Please enter a valid Total Amount.", "Amount Required");
             totalInput.focus();
             return;
         }
 
         const rows = document.querySelectorAll('.member-row');
+        if (rows.length === 0) {
+            showNotice("Please add at least one member.", "Empty List");
+            return;
+        }
+
         let members = [];
         let totalDays = 0;
         let totalPaid = 0;
 
-        rows.forEach(row => {
-            const name = row.querySelector('.m-name').value.trim();
-            const days = parseFloat(row.querySelector('.m-days').value) || 0;
+        for (let idx = 0; idx < rows.length; idx++) {
+            const row = rows[idx];
+            const nameInput = row.querySelector('.m-name');
+            const daysInput = row.querySelector('.m-days');
+            const name = nameInput.value.trim();
+            const daysVal = daysInput.value.trim();
+            const days = parseFloat(daysVal);
             const paid = parseFloat(row.querySelector('.m-paid').value) || 0;
-            if (name !== '' || days > 0 || paid > 0) {
-                members.push({ name: name || 'Member', days, paid });
-                totalDays += days;
-                totalPaid += paid;
-            }
-        });
 
-        if (members.length === 0 || totalDays <= 0) {
-            showNotice("Please add at least one member with valid days.", "Missing Members");
+            if (name === '') {
+                showNotice(`Row ${idx + 1} has a blank Name. Please enter a name or remove the empty row.`, "Blank Row Found");
+                nameInput.focus();
+                return;
+            }
+
+            if (daysVal === '' || isNaN(days) || days <= 0) {
+                showNotice(`Please enter valid Days for "${name}" (Row ${idx + 1}).`, "Invalid Days");
+                daysInput.focus();
+                return;
+            }
+
+            totalDays += days;
+            totalPaid += paid;
+            members.push({ name, days, paid });
+        }
+
+        if (totalPaid === 0) {
+            showNotice("No paid amounts entered! Please enter who paid the bill so the final balance equals 0.", "Paid Amount Missing");
             return;
         }
 
-        if (Math.abs(totalPaid - totalAmt) > 0.05) {
-            showNotice(
-                `Total Paid (${totalPaid.toFixed(2)}) does not match Total Amount (${totalAmt.toFixed(2)}). Please enter who paid the amount so the final balance equals 0.00.`,
-                "Balance Verification"
-            );
+        if (Math.abs(totalAmt - totalPaid) > 0.05) {
+            showNotice(`Total Paid (${totalPaid.toFixed(2)}) does not match Total Amount (${totalAmt.toFixed(2)}). Please verify the paid amounts.`, "Balance Mismatch");
             return;
         }
 
         const perDay = totalAmt / totalDays;
-        const tbody = document.getElementById('out-tbody');
+        const tbody = document.getElementById('rep-body');
         tbody.innerHTML = '';
 
         let sumShare = 0;
-        let sumPaid = 0;
         let sumBalance = 0;
 
         members.forEach(m => {
             const share = m.days * perDay;
             const diff = m.paid - share;
-            
             sumShare += share;
-            sumPaid += m.paid;
             sumBalance += diff;
 
-            let balStr = '0.00';
+            let balText = '0.00';
             let balClass = 'bal-zero';
 
-            if (diff > 0.005) {
-                balStr = '+' + diff.toFixed(2);
-                balClass = 'bal-get';
-            } else if (diff < -0.005) {
-                balStr = '-' + Math.abs(diff).toFixed(2);
+            if (diff < -0.005) {
+                balText = `-${Math.abs(diff).toFixed(2)}`;
                 balClass = 'bal-pay';
+            } else if (diff > 0.005) {
+                balText = `+${diff.toFixed(2)}`;
+                balClass = 'bal-get';
             }
 
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${m.name}</td>
-                <td>${share.toFixed(2)}</td>
-                <td>${m.paid.toFixed(2)}</td>
-                <td class="${balClass}">${balStr}</td>
+            tbody.innerHTML += `
+                <tr>
+                    <td>${m.name}</td>
+                    <td>${share.toFixed(2)}</td>
+                    <td>${m.paid.toFixed(2)}</td>
+                    <td class="${balClass}">${balText}</td>
+                </tr>
             `;
-            tbody.appendChild(tr);
         });
 
-        const groupVal = document.getElementById('groupName').value.trim() || 'ROOM EXPENSE';
-        const monthLabel = getSelectedMonthLabel();
+        const group = document.getElementById('groupName').value.trim() || 'ROOM MESS ACCOUNT';
+        const monthLabel = monthVal.split('|')[0];
 
-        document.getElementById('out-group').innerText = groupVal;
-        document.getElementById('out-sub').innerText = `${currentCategory} Statement • ${monthLabel}`;
-        document.getElementById('out-total').innerText = totalAmt.toFixed(2);
-        document.getElementById('out-rate').innerText = perDay.toFixed(2);
+        document.getElementById('rep-group').innerText = group.toUpperCase();
+        document.getElementById('rep-cat-month').innerText = `${currentTab.toUpperCase()} STATEMENT • ${monthLabel.toUpperCase()}`;
+        document.getElementById('rep-total').innerText = totalAmt.toFixed(2);
+        document.getElementById('rep-rate').innerText = perDay.toFixed(2);
 
         document.getElementById('foot-share').innerText = sumShare.toFixed(2);
-        document.getElementById('foot-paid').innerText = sumPaid.toFixed(2);
-        const finalNet = Math.abs(sumBalance) < 0.05 ? 0 : sumBalance;
-        document.getElementById('foot-bal').innerText = finalNet.toFixed(2);
+        document.getElementById('foot-paid').innerText = totalPaid.toFixed(2);
+        document.getElementById('foot-bal').innerText = Math.abs(sumBalance) < 0.05 ? '0.00' : sumBalance.toFixed(2);
 
         document.getElementById('report-wrapper').style.display = 'block';
-        document.getElementById('export-choices').style.display = 'none';
         document.getElementById('report-wrapper').scrollIntoView({ behavior: 'smooth' });
     }
 
-    function toggleShareOptions() {
-        const box = document.getElementById('export-choices');
-        box.style.display = box.style.display === 'grid' ? 'none' : 'grid';
+    function openShareModal() {
+        document.getElementById('shareModal').style.display = 'flex';
+    }
+
+    function closeShareModal(e) {
+        if (!e || e.target.id === 'shareModal') {
+            document.getElementById('shareModal').style.display = 'none';
+        }
     }
 
     function getFileName(ext) {
-        const grp = (document.getElementById('groupName').value.trim() || 'Room').replace(/[^a-zA-Z0-9]/g, '_');
-        const m = getSelectedMonthLabel().replace(/\s+/g, '_');
-        return `${grp}_${currentCategory}_${m}.${ext}`;
+        const group = (document.getElementById('groupName').value.trim() || 'Mess').replace(/\s+/g, '_');
+        const month = document.getElementById('monthSelect').value.split('|')[0].replace(/\s+/g, '_');
+        return `${group}_${currentTab}_${month}.${ext}`;
     }
 
     function exportJPG() {
-        const card = document.getElementById('report-card');
-        html2canvas(card, { scale: 3, backgroundColor: '#ffffff' }).then(canvas => {
+        closeShareModal();
+        const reportBox = document.getElementById('report-box');
+        html2canvas(reportBox, { scale: 3, backgroundColor: '#ffffff' }).then(canvas => {
             const link = document.createElement('a');
             link.download = getFileName('jpg');
-            link.href = canvas.toDataURL('image/jpeg', 0.95);
+            link.href = canvas.toDataURL('image/jpeg', 0.98);
             link.click();
         });
     }
 
     function exportPDF() {
-        const card = document.getElementById('report-card');
-        html2canvas(card, { scale: 3, backgroundColor: '#ffffff' }).then(canvas => {
-            const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        closeShareModal();
+        const reportBox = document.getElementById('report-box');
+        html2canvas(reportBox, { scale: 3, backgroundColor: '#ffffff' }).then(canvas => {
+            const imgData = canvas.toDataURL('image/jpeg', 0.98);
             const { jsPDF } = window.jspdf;
             const pdf = new jsPDF('p', 'mm', 'a4');
             const pageWidth = pdf.internal.pageSize.getWidth();
             const margin = 15;
             const imgWidth = pageWidth - (margin * 2);
             const imgHeight = (canvas.height * imgWidth) / canvas.width;
+            
             pdf.addImage(imgData, 'JPEG', margin, 15, imgWidth, imgHeight);
             pdf.save(getFileName('pdf'));
         });
