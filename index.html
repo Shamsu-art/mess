@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sha'z Mess Calculation</title>
+    <title>SHA'Z MESS - Smart Calculation</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
@@ -23,34 +23,56 @@
         body { background: var(--bg); margin: 0; padding: 12px; color: var(--text); }
         .app-container { max-width: 480px; margin: auto; }
         
-        /* Top Bar with Help Button */
-        .top-header {
+        /* Navy Blue Top Headline Banner */
+        .app-header-banner {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
-            padding: 0 4px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
         }
-        .app-title {
-            font-size: 16px;
-            font-weight: 800;
-            color: var(--primary-dark);
-            letter-spacing: 0.3px;
+        .header-text-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .app-main-title {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            line-height: 1.2;
+            color: #ffffff;
+            text-transform: uppercase;
+        }
+        .app-sub-title {
+            font-size: 12px;
+            font-weight: 500;
+            color: #cbd5e1;
+            letter-spacing: 0.5px;
+            margin-top: 3px;
         }
         .help-icon-btn {
-            width: 30px;
-            height: 30px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-            color: #fff;
+            background: #ffffff;
+            color: #1e3a8a;
             border: none;
-            font-weight: 800;
-            font-size: 15px;
+            font-weight: 900;
+            font-size: 17px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+            transition: transform 0.15s;
+        }
+        .help-icon-btn:active {
+            transform: scale(0.92);
         }
 
         /* 2 Second Welcome Toast */
@@ -223,11 +245,14 @@
 </head>
 <body>
 
-<div id="welcomeToast" class="welcome-toast">Sha'z Mess Calculation</div>
+<div id="welcomeToast" class="welcome-toast">SHA'Z MESS • Smart Calculation</div>
 
 <div class="app-container">
-    <div class="top-header">
-        <div class="app-title">Sha'z Mess Calculation</div>
+    <div class="app-header-banner">
+        <div class="header-text-group">
+            <div class="app-main-title">SHA'Z MESS</div>
+            <div class="app-sub-title">Smart Calculation</div>
+        </div>
         <button class="help-icon-btn" onclick="openHelpModal()" title="Help">?</button>
     </div>
 
@@ -312,6 +337,7 @@
     </div>
 </div>
 
+<!-- Share Format Modal -->
 <div class="modal-overlay" id="shareModal" onclick="closeShareModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h3>Export Statement</h3>
@@ -324,6 +350,7 @@
     </div>
 </div>
 
+<!-- Help & Support Modal -->
 <div class="modal-overlay" id="helpModal" onclick="closeHelpModal(event)">
     <div class="custom-alert-box" onclick="event.stopPropagation()">
         <h4>How to Use & Support</h4>
@@ -340,6 +367,7 @@
     </div>
 </div>
 
+<!-- Custom Navy Blue Alert Modal -->
 <div class="modal-overlay" id="customAlertModal" onclick="closeCustomAlert()">
     <div class="custom-alert-box" onclick="event.stopPropagation()">
         <h4 id="alertTitle">Notice</h4>
