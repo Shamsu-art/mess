@@ -23,36 +23,31 @@
         body { background: var(--bg); margin: 0; padding: 12px; color: var(--text); }
         .app-container { max-width: 480px; margin: auto; }
         
-        /* Navy Blue Top Headline Banner */
-        .app-header-banner {
+        /* Top Navy Blue Headline Banner */
+        .app-banner {
             background: linear-gradient(135deg, #0f172a, #1e3a8a);
             color: #ffffff;
-            border-radius: 14px;
             padding: 16px 18px;
-            margin-bottom: 14px;
+            border-radius: 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 14px;
             box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
         }
-        .header-text-group {
-            display: flex;
-            flex-direction: column;
-        }
-        .app-main-title {
-            font-size: 20px;
+        .brand-titles h1 {
+            margin: 0;
+            font-size: 21px;
             font-weight: 900;
             letter-spacing: 0.8px;
             line-height: 1.2;
-            color: #ffffff;
-            text-transform: uppercase;
         }
-        .app-sub-title {
+        .brand-titles p {
+            margin: 3px 0 0;
             font-size: 12px;
             font-weight: 500;
-            color: #cbd5e1;
-            letter-spacing: 0.5px;
-            margin-top: 3px;
+            color: #93c5fd;
+            letter-spacing: 0.4px;
         }
         .help-icon-btn {
             width: 34px;
@@ -69,35 +64,60 @@
             justify-content: center;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
             flex-shrink: 0;
-            transition: transform 0.15s;
-        }
-        .help-icon-btn:active {
-            transform: scale(0.92);
         }
 
-        /* 2 Second Welcome Toast */
-        .welcome-toast {
+        /* 2 Second Center Welcome Splash Notification */
+        .welcome-overlay {
             position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-100px);
-            background: linear-gradient(135deg, #0f172a, #1e3a8a);
-            color: #fff;
-            padding: 12px 24px;
-            border-radius: 30px;
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             z-index: 3000;
             opacity: 0;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            white-space: nowrap;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+            padding: 20px;
         }
-        .welcome-toast.show {
-            transform: translateX(-50%) translateY(0);
+        .welcome-overlay.show {
             opacity: 1;
+            pointer-events: auto;
+        }
+        .welcome-card {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: #ffffff;
+            padding: 28px 24px;
+            border-radius: 18px;
+            text-align: center;
+            width: 100%;
+            max-width: 320px;
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.45);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            transform: scale(0.9);
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .welcome-overlay.show .welcome-card {
+            transform: scale(1);
+        }
+        .welcome-card .w-top {
+            font-size: 14px;
+            font-weight: 700;
+            color: #93c5fd;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 6px;
+        }
+        .welcome-card .w-main {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 0.4px;
+            line-height: 1.3;
         }
 
         .card { background: var(--card); border-radius: 14px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 14px; }
@@ -245,13 +265,18 @@
 </head>
 <body>
 
-<div id="welcomeToast" class="welcome-toast">SHA'Z MESS • Smart Calculation</div>
+<div id="welcomeOverlay" class="welcome-overlay">
+    <div class="welcome-card">
+        <div class="w-top">Welcome</div>
+        <div class="w-main">Sha'z Smart Calculation</div>
+    </div>
+</div>
 
 <div class="app-container">
-    <div class="app-header-banner">
-        <div class="header-text-group">
-            <div class="app-main-title">SHA'Z MESS</div>
-            <div class="app-sub-title">Smart Calculation</div>
+    <div class="app-banner">
+        <div class="brand-titles">
+            <h1>SHA'Z MESS</h1>
+            <p>Smart Calculation</p>
         </div>
         <button class="help-icon-btn" onclick="openHelpModal()" title="Help">?</button>
     </div>
@@ -337,7 +362,6 @@
     </div>
 </div>
 
-<!-- Share Format Modal -->
 <div class="modal-overlay" id="shareModal" onclick="closeShareModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h3>Export Statement</h3>
@@ -350,7 +374,6 @@
     </div>
 </div>
 
-<!-- Help & Support Modal -->
 <div class="modal-overlay" id="helpModal" onclick="closeHelpModal(event)">
     <div class="custom-alert-box" onclick="event.stopPropagation()">
         <h4>How to Use & Support</h4>
@@ -367,7 +390,6 @@
     </div>
 </div>
 
-<!-- Custom Navy Blue Alert Modal -->
 <div class="modal-overlay" id="customAlertModal" onclick="closeCustomAlert()">
     <div class="custom-alert-box" onclick="event.stopPropagation()">
         <h4 id="alertTitle">Notice</h4>
@@ -401,9 +423,10 @@
     }
 
     window.onload = function() {
-        const toast = document.getElementById('welcomeToast');
-        setTimeout(() => toast.classList.add('show'), 100);
-        setTimeout(() => toast.classList.remove('show'), 2100);
+        // Show 2-second Center Welcome Card
+        const welcomeOverlay = document.getElementById('welcomeOverlay');
+        setTimeout(() => welcomeOverlay.classList.add('show'), 50);
+        setTimeout(() => welcomeOverlay.classList.remove('show'), 2050);
 
         initMonths();
         const savedGroup = localStorage.getItem('shaz_mess_group');
@@ -533,6 +556,7 @@
         let totalDays = 0;
         let totalPaid = 0;
 
+        // Blank Row Verification
         for (let idx = 0; idx < rows.length; idx++) {
             const row = rows[idx];
             const nameInput = row.querySelector('.m-name');
@@ -565,7 +589,7 @@
         }
 
         if (Math.abs(totalAmt - totalPaid) > 0.05) {
-            showNotice(`Total Paid (${totalPaid.toFixed(2)}) does not match Total Amount (${totalAmt.toFixed(2)}). Please verify the paid amounts.`, "Balance Mismatch");
+            showNotice("Total Amount and Paid amounts do not match. Please verify your details.", "Balance Mismatch");
             return;
         }
 
