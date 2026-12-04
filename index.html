@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sha'z Smart Calculation</title>
+    <title>Sha'z Mess Calculation</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
@@ -23,26 +23,27 @@
         body { background: var(--bg); margin: 0; padding: 12px; color: var(--text); }
         .app-container { max-width: 480px; margin: auto; }
         
-        /* Navy Blue Top Banner */
-        .navy-banner {
+        /* Navy Blue Top Headline Banner */
+        .app-banner {
             background: linear-gradient(135deg, #0f172a, #1e3a8a);
             color: #ffffff;
             padding: 16px 18px;
             border-radius: 14px;
+            margin-bottom: 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 14px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
         }
-        .banner-text h1 {
+        .app-banner-text h1 {
             margin: 0;
             font-size: 20px;
             font-weight: 900;
             letter-spacing: 0.6px;
-            line-height: 1.2;
+            text-transform: uppercase;
+            color: #ffffff;
         }
-        .banner-text span {
+        .app-banner-text span {
             display: block;
             font-size: 12px;
             font-weight: 500;
@@ -50,12 +51,12 @@
             margin-top: 2px;
             letter-spacing: 0.3px;
         }
-        .help-round-btn {
+        .help-icon-btn {
             width: 34px;
             height: 34px;
             border-radius: 50%;
             background: #ffffff;
-            color: #0f172a;
+            color: #1e3a8a;
             border: none;
             font-weight: 900;
             font-size: 17px;
@@ -67,26 +68,27 @@
             flex-shrink: 0;
         }
 
-        /* 2 Second Center Welcome Overlay */
+        /* 2 Second Center Welcome Card */
         .welcome-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(15, 23, 42, 0.55);
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(3px);
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 4000;
-            opacity: 1;
-            transition: opacity 0.35s ease;
-            padding: 20px;
-            backdrop-filter: blur(2px);
-        }
-        .welcome-overlay.hide {
+            z-index: 3000;
             opacity: 0;
             pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+        .welcome-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
         }
         .welcome-card {
             background: linear-gradient(135deg, #0f172a, #1e3a8a);
@@ -98,7 +100,11 @@
             max-width: 320px;
             box-shadow: 0 15px 35px rgba(15, 23, 42, 0.45);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            animation: popIn 0.25s ease-out;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .welcome-overlay.show .welcome-card {
+            transform: scale(1);
         }
         .welcome-card .w-top {
             font-size: 13px;
@@ -110,9 +116,10 @@
         }
         .welcome-card .w-main {
             font-size: 21px;
-            font-weight: 900;
-            letter-spacing: 0.4px;
+            font-weight: 800;
             color: #ffffff;
+            letter-spacing: 0.4px;
+            line-height: 1.3;
         }
 
         .card { background: var(--card); border-radius: 14px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 14px; }
@@ -202,7 +209,7 @@
             background: linear-gradient(135deg, #0f172a, #1e3a8a);
             color: #ffffff;
             width: 100%;
-            max-width: 340px;
+            max-width: 345px;
             border-radius: 16px;
             padding: 22px 20px;
             text-align: center;
@@ -233,7 +240,9 @@
             padding-left: 18px;
             line-height: 1.6;
         }
-        .help-steps li { margin-bottom: 6px; }
+        .help-steps li {
+            margin-bottom: 6px;
+        }
         .btn-alert-ok {
             background: #ffffff;
             color: #0f172a;
@@ -269,12 +278,12 @@
 </div>
 
 <div class="app-container">
-    <div class="navy-banner">
-        <div class="banner-text">
+    <div class="app-banner">
+        <div class="app-banner-text">
             <h1>SHA'Z MESS</h1>
             <span>Smart Calculation</span>
         </div>
-        <button class="help-round-btn" onclick="openHelpModal()" title="Help">?</button>
+        <button class="help-icon-btn" onclick="openHelpModal()" title="Help">?</button>
     </div>
 
     <div class="card">
@@ -376,8 +385,8 @@
         <ul class="help-steps">
             <li>Select <b>Mess</b> or <b>Water</b> tab and enter your Group Name.</li>
             <li>Choose the <b>Month</b> and enter the <b>Total Amount</b>.</li>
-            <li>Enter member names, exact days stayed, and paid amounts (names auto-save on your phone).</li>
-            <li><b>Mid-Month Calculation:</b> You can calculate at any time of the month; just enter the exact days each member stayed during that period.</li>
+            <li>Enter member names, days stayed, and paid amounts (names auto-save on your phone).</li>
+            <li><b>Important:</b> Calculate at the <b>end of the month</b> (or close the account up to that specific date for everyone together) for 100% accurate results.</li>
             <li>Tap <b>Calculate Statement</b> and export as JPG or PDF.</li>
         </ul>
         <a href="https://wa.me/971545429409?text=Mess%20Calculation" target="_blank" class="btn-wa-help">
@@ -421,10 +430,8 @@
 
     window.onload = function() {
         const welcome = document.getElementById('welcomeOverlay');
-        setTimeout(() => {
-            welcome.classList.add('hide');
-            setTimeout(() => welcome.style.display = 'none', 400);
-        }, 2000);
+        setTimeout(() => welcome.classList.add('show'), 50);
+        setTimeout(() => welcome.classList.remove('show'), 2050);
 
         initMonths();
         const savedGroup = localStorage.getItem('shaz_mess_group');
@@ -590,12 +597,12 @@
         }
 
         if (totalPaid === 0) {
-            showNotice("No paid amounts entered! Please enter who paid the bill so the final balance equals 0.", "Paid Amount Missing");
+            showNotice("No paid amounts entered! Please verify your details.", "Paid Amount Missing");
             return;
         }
 
         if (Math.abs(totalAmt - totalPaid) > 0.05) {
-            showNotice("Total Amount and Paid amounts do not match. Please verify your details.", "Balance Mismatch");
+            showNotice("Total Amount and Paid amounts do not match. Please verify your details.", "BALANCE MISMATCH");
             return;
         }
 
