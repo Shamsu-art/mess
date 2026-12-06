@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SHA'Z MESS - Smart Calculation</title>
+    <title>Sha'z Mess Smart Calculation</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
@@ -23,71 +23,62 @@
         body { background: var(--bg); margin: 0; padding: 12px; color: var(--text); }
         .app-container { max-width: 480px; margin: auto; }
         
-        /* Navy Blue Top Headline Banner */
-        .navy-header {
+        /* Top Navy Blue Header Banner */
+        .app-top-banner {
             background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: #ffffff;
+            padding: 16px 18px;
             border-radius: 14px;
-            padding: 15px 18px;
-            margin-bottom: 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 14px;
             box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
         }
-        .header-titles {
-            text-align: left;
-        }
-        .header-main {
-            color: #ffffff;
+        .banner-text h1 {
+            margin: 0;
             font-size: 20px;
             font-weight: 900;
-            letter-spacing: 0.8px;
-            line-height: 1.2;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
         }
-        .header-sub {
-            color: #93c5fd;
+        .banner-text p {
+            margin: 3px 0 0;
             font-size: 12px;
+            color: #93c5fd;
             font-weight: 600;
-            letter-spacing: 0.4px;
-            margin-top: 2px;
+            letter-spacing: 0.3px;
         }
-        .help-circle-btn {
-            width: 34px;
-            height: 34px;
+        .help-round-btn {
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             background: #ffffff;
             color: #1e3a8a;
             border: none;
-            font-weight: 900;
             font-size: 18px;
+            font-weight: 900;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
             flex-shrink: 0;
-            transition: transform 0.15s;
-        }
-        .help-circle-btn:active {
-            transform: scale(0.92);
         }
 
         /* 2 Second Center Welcome Card */
         .welcome-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(15, 23, 42, 0.45);
-            backdrop-filter: blur(3px);
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.5);
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 4000;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.35s ease;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(3px);
         }
         .welcome-overlay.show {
             opacity: 1;
@@ -102,13 +93,12 @@
             box-shadow: 0 15px 35px rgba(15, 23, 42, 0.5);
             border: 1px solid rgba(255, 255, 255, 0.2);
             transform: scale(0.9);
-            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            max-width: 90%;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         .welcome-overlay.show .welcome-card {
             transform: scale(1);
         }
-        .welcome-top {
+        .welcome-card .w-sub {
             font-size: 13px;
             font-weight: 800;
             letter-spacing: 2px;
@@ -116,11 +106,10 @@
             text-transform: uppercase;
             margin-bottom: 6px;
         }
-        .welcome-title {
+        .welcome-card .w-main {
             font-size: 22px;
             font-weight: 900;
             letter-spacing: 0.5px;
-            color: #ffffff;
         }
 
         .card { background: var(--card); border-radius: 14px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 14px; }
@@ -130,16 +119,13 @@
         .tab { flex: 1; text-align: center; padding: 10px 8px; font-weight: 700; font-size: 14px; border-radius: 8px; cursor: pointer; color: var(--muted); transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .tab.active { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(30, 58, 138, 0.3); }
         .edit-tab-icon {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: inherit;
+            border-radius: 4px;
+            padding: 2px 5px;
             font-size: 12px;
-            background: rgba(255, 255, 255, 0.22);
-            padding: 2px 6px;
-            border-radius: 5px;
             cursor: pointer;
-            line-height: 1.2;
-        }
-        .tab:not(.active) .edit-tab-icon {
-            background: rgba(15, 23, 42, 0.08);
-            color: var(--text);
         }
 
         /* Form Inputs */
@@ -150,10 +136,11 @@
         input:focus, select:focus { border-color: var(--accent); }
         .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-        /* Member List */
-        .list-header { display: grid; grid-template-columns: 2.2fr 0.9fr 1.2fr 32px; gap: 6px; font-size: 11px; font-weight: 700; color: var(--muted); padding: 0 2px 6px; text-transform: uppercase; }
-        .member-row { display: grid; grid-template-columns: 2.2fr 0.9fr 1.2fr 32px; gap: 6px; margin-bottom: 8px; align-items: center; }
-        .member-row input { padding: 8px 6px; font-size: 13px; text-align: center; }
+        /* Member List with Sl No */
+        .list-header { display: grid; grid-template-columns: 28px 2fr 0.85fr 1.15fr 30px; gap: 5px; font-size: 11px; font-weight: 700; color: var(--muted); padding: 0 2px 6px; text-transform: uppercase; }
+        .member-row { display: grid; grid-template-columns: 28px 2fr 0.85fr 1.15fr 30px; gap: 5px; margin-bottom: 8px; align-items: center; }
+        .sl-no { font-size: 12px; font-weight: 800; color: var(--primary); text-align: center; background: #eff6ff; height: 35px; line-height: 35px; border-radius: 6px; border: 1px solid #dbeafe; }
+        .member-row input { padding: 8px 5px; font-size: 13px; text-align: center; }
         .member-row input.m-name { text-align: left; padding-left: 8px; }
         .btn-del { background: #fee2e2; color: var(--danger); border: none; border-radius: 8px; height: 35px; font-weight: bold; cursor: pointer; font-size: 14px; }
 
@@ -247,26 +234,25 @@
             color: #f8fafc;
             font-weight: 500;
         }
-
-        /* Language Switch inside Help */
+        
+        /* Language Switch in Help */
         .lang-switch {
             display: flex;
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(255,255,255,0.12);
             border-radius: 8px;
             padding: 3px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
         .lang-btn {
             flex: 1;
-            padding: 6px;
             border: none;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
             background: transparent;
             color: #cbd5e1;
-            transition: 0.2s;
+            padding: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
         }
         .lang-btn.active {
             background: #ffffff;
@@ -275,21 +261,21 @@
 
         .help-steps {
             text-align: left;
-            font-size: 12.5px;
+            font-size: 13px;
             color: #e2e8f0;
             margin: 0 0 14px;
             padding-left: 18px;
-            line-height: 1.55;
+            line-height: 1.6;
         }
         .help-steps li { margin-bottom: 6px; }
 
         /* Backup & Restore Section inside Help */
-        .backup-section {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+        .backup-box {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
             border-radius: 10px;
             padding: 10px;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
         .backup-title {
             font-size: 11px;
@@ -297,7 +283,7 @@
             color: #93c5fd;
             text-transform: uppercase;
             margin-bottom: 8px;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.5px;
         }
         .backup-btns {
             display: grid;
@@ -305,13 +291,23 @@
             gap: 8px;
         }
         .btn-bk {
-            background: rgba(255, 255, 255, 0.18);
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: #3b82f6;
+            color: #fff;
+            border: none;
             border-radius: 8px;
-            padding: 8px 6px;
+            padding: 8px;
             font-size: 12px;
             font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-rs {
+            background: #f59e0b;
+            color: #0f172a;
+            border: none;
+            border-radius: 8px;
+            padding: 8px;
+            font-size: 12px;
+            font-weight: 800;
             cursor: pointer;
         }
 
@@ -332,22 +328,21 @@
             color: #ffffff;
             text-decoration: none;
             border-radius: 10px;
-            padding: 10px 16px;
-            font-size: 13.5px;
+            padding: 11px 16px;
+            font-size: 14px;
             font-weight: 800;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
         }
-        .edit-input-box {
+        .edit-tab-input {
             width: 100%;
-            padding: 10px 12px;
+            padding: 10px;
             border-radius: 8px;
-            border: 1px solid #93c5fd;
+            border: none;
+            margin-bottom: 14px;
             font-size: 15px;
             font-weight: 700;
             text-align: center;
-            margin-bottom: 14px;
-            color: #0f172a;
         }
     </style>
 </head>
@@ -355,26 +350,26 @@
 
 <div id="welcomeOverlay" class="welcome-overlay">
     <div class="welcome-card">
-        <div class="welcome-top">WELCOME</div>
-        <div class="welcome-title">Sha'z Smart Calculation</div>
+        <div class="w-sub">WELCOME</div>
+        <div class="w-main">Sha'z Smart Calculation</div>
     </div>
 </div>
 
 <div class="app-container">
-    <div class="navy-header">
-        <div class="header-titles">
-            <div class="header-main">SHA'Z MESS</div>
-            <div class="header-sub">Smart Calculation</div>
+    <div class="app-top-banner">
+        <div class="banner-text">
+            <h1>SHA'Z MESS</h1>
+            <p>Smart Calculation</p>
         </div>
-        <button class="help-circle-btn" onclick="openHelpModal()" title="Help">?</button>
+        <button class="help-round-btn" onclick="openHelpModal()" title="Help">?</button>
     </div>
 
     <div class="card">
         <div class="tabs">
             <div class="tab active" id="tab-mess" onclick="switchTab('mess')">Mess</div>
             <div class="tab" id="tab-water" onclick="switchTab('water')">
-                <span id="water-tab-label">Water</span>
-                <span class="edit-tab-icon" onclick="openEditTabModal(event)" title="Edit Category Name">✎</span>
+                <span id="tab2-label">Water</span>
+                <button class="edit-tab-icon" onclick="openEditTabModal(event)" title="Rename Tab">✎</button>
             </div>
         </div>
 
@@ -395,6 +390,7 @@
         </div>
 
         <div class="list-header">
+            <div style="text-align:center;">#</div>
             <div>Name</div>
             <div style="text-align:center;">Days</div>
             <div style="text-align:center;">Paid</div>
@@ -445,7 +441,7 @@
             <div class="rep-footer-strip"></div>
         </div>
 
-        <button class="btn btn-share" onclick="openShareModal()">Share Report</button>
+        <button class="btn btn-share" onclick="openShareModal()">Share / Download Report</button>
     </div>
 
     <div class="designer-credit">
@@ -453,14 +449,14 @@
     </div>
 </div>
 
-<!-- Direct Share / Export Modal -->
+<!-- Share / Export Modal -->
 <div class="modal-overlay" id="shareModal" onclick="closeShareModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
-        <h3>Share Statement</h3>
-        <p>Choose format to share directly on WhatsApp</p>
+        <h3>Share / Export Statement</h3>
+        <p>Choose format to share directly or save</p>
         <div class="modal-btns">
-            <button class="btn btn-jpg" onclick="shareReport('jpg')">Share JPG</button>
-            <button class="btn btn-pdf" onclick="shareReport('pdf')">Share PDF</button>
+            <button class="btn btn-jpg" onclick="exportJPG()">Share JPG</button>
+            <button class="btn btn-pdf" onclick="exportPDF()">Share PDF</button>
         </div>
         <button class="btn btn-cancel" onclick="closeShareModal()">Cancel</button>
     </div>
@@ -469,17 +465,17 @@
 <!-- Edit Second Tab Name Modal -->
 <div class="modal-overlay" id="editTabModal" onclick="closeEditTabModal(event)">
     <div class="custom-alert-box" onclick="event.stopPropagation()">
-        <h4>Edit Category Name</h4>
+        <h4>Rename Category</h4>
         <p style="font-size:12px; margin-bottom:10px;">Change "Water" to Gas, WiFi, Rent, etc.</p>
-        <input type="text" id="editTabInput" class="edit-input-box" placeholder="Enter category name" maxlength="15">
-        <div class="modal-btns">
-            <button class="btn-alert-ok" style="background:#cbd5e1;" onclick="closeEditTabModal()">Cancel</button>
-            <button class="btn-alert-ok" onclick="saveSecondTabName()">Save</button>
+        <input type="text" id="newTabNameInput" class="edit-tab-input" placeholder="e.g. Water, Gas, WiFi">
+        <div class="modal-btns" style="margin-bottom:8px;">
+            <button class="btn btn-alert-ok" onclick="saveTabName()">Save</button>
+            <button class="btn" style="background:rgba(255,255,255,0.2); color:#fff;" onclick="closeEditTabModal()">Cancel</button>
         </div>
     </div>
 </div>
 
-<!-- Help Modal with English / Malayalam Switch & Backup/Restore -->
+<!-- Help & Backup Modal -->
 <div class="modal-overlay" id="helpModal" onclick="closeHelpModal(event)">
     <div class="custom-alert-box" onclick="event.stopPropagation()">
         <h4>Help & Support</h4>
@@ -490,28 +486,26 @@
         </div>
 
         <ul class="help-steps" id="help-en">
-            <li>Select <b>Mess</b> or the second tab (tap <b>✎</b> to rename Water to Gas/WiFi) and enter your Group Name.</li>
-            <li>Choose the <b>Month</b> and enter the <b>Total Amount</b>.</li>
-            <li>Enter member names, days stayed, and paid amounts (names auto-save on your phone).</li>
-            <li><b>Important:</b> Calculate at the <b>end of the month</b> (or close the account up to that specific date for everyone together) for 100% accurate results.</li>
-            <li>Tap <b>Calculate Statement</b> and share directly as JPG or PDF.</li>
+            <li><b>Accurate Calculation:</b> Calculate at the end of the month (or close the account up to that specific date for everyone together) for 100% accurate results.</li>
+            <li><b>Categories:</b> Use <b>Mess</b> or rename the second tab (✎) to <b>Water, Gas, WiFi</b>, etc.</li>
+            <li><b>Auto-Save:</b> Member names and group names are saved automatically on your phone.</li>
+            <li><b>Direct Share:</b> Tap <b>Share Report</b> to send JPG or PDF directly to WhatsApp.</li>
         </ul>
 
         <ul class="help-steps" id="help-ml" style="display:none;">
-            <li><b>Mess</b> അല്ലെങ്കിൽ രണ്ടാമത്തെ ടാബ് തിരഞ്ഞെടുക്കുക (<b>✎</b> അമർത്തി Water എന്നത് Gas/WiFi എന്നിങ്ങനെ മാറ്റാം).</li>
-            <li><b>Month</b> തിരഞ്ഞെടുത്ത ശേഷം ആകെ ചെലവായ <b>Total Amount</b> നൽകുക.</li>
-            <li>മെമ്പർമാരുടെ പേര്, നിന്ന ദിവസങ്ങൾ, വാങ്ങിയ തുക (Paid) എന്നിവ നൽകുക (പേരുകൾ ഫോണിൽ തനിയെ സേവ് ആകും).</li>
-            <li><b>പ്രധാന ശ്രദ്ധയ്ക്ക്:</b> കൃത്യമായ കണക്ക് ലഭിക്കാൻ <b>മാസാവസാനമോ</b> അല്ലെങ്കിൽ ആ പ്രത്യേക തീയതി വരെ എല്ലാവരുടെയും കണക്ക് ഒരുമിച്ച് ക്ലോസ് ചെയ്തോ വേണം കണക്ക് കൂട്ടാൻ.</li>
-            <li><b>Calculate Statement</b> അമർത്തി നേരിട്ട് JPG അല്ലെങ്കിൽ PDF ആയി വാട്സാപ്പിൽ ഷെയർ ചെയ്യാം.</li>
+            <li><b>കൃത്യമായ കണക്ക്:</b> 100% കൃത്യമായ ഫലം ലഭിക്കാൻ മാസാവസാനമോ, അല്ലെങ്കിൽ ആ പ്രത്യേക തീയതി വരെ എല്ലാവരുടെയും കണക്ക് ഒരുമിച്ച് ക്ലോസ് ചെയ്തോ കണക്ക് കൂട്ടുക.</li>
+            <li><b>വിഭാഗങ്ങൾ:</b> <b>Mess</b> ടാബിന് പുറമെ രണ്ടാമത്തെ ടാബിലെ (✎) ചിഹ്നത്തിൽ അമർത്തി <b>Water, Gas, WiFi</b> എന്നിങ്ങനെ പേര് മാറ്റാം.</li>
+            <li><b>ഓട്ടോ-സേവ്:</b> നിങ്ങൾ നൽകുന്ന പേരുകളും ഗ്രൂപ്പ് നെയിമും നിങ്ങളുടെ ഫോണിൽ തനിയെ സേവ് ആകും.</li>
+            <li><b>ഡയറക്ട് ഷെയർ:</b> കണക്ക് കൂട്ടിയ ശേഷം <b>Share Report</b> വഴി JPG അല്ലെങ്കിൽ PDF നേരിട്ട് വാട്സാപ്പിലേക്ക് അയക്കാം.</li>
         </ul>
 
-        <div class="backup-section">
+        <div class="backup-box">
             <div class="backup-title">Backup & Restore Data</div>
             <div class="backup-btns">
-                <button class="btn-bk" onclick="backupData()">⬇ Backup Data</button>
-                <button class="btn-bk" onclick="triggerRestore()">⬆ Restore Data</button>
+                <button class="btn-bk" onclick="backupData()">Backup / Share</button>
+                <button class="btn-rs" onclick="document.getElementById('restoreFile').click()">Restore File</button>
             </div>
-            <input type="file" id="restoreFileInput" accept=".json" style="display:none;" onchange="restoreData(event)">
+            <input type="file" id="restoreFile" accept=".json,application/json" style="display:none;" onchange="restoreData(event)">
         </div>
 
         <a href="https://wa.me/971545429409?text=Mess%20Calculation" target="_blank" class="btn-wa-help">
@@ -532,7 +526,6 @@
 
 <script>
     let currentTab = 'mess';
-    let secondTabName = 'Water';
     const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
     function showNotice(msg, title = "Attention") {
@@ -562,11 +555,25 @@
         document.getElementById('help-ml').style.display = lang === 'ml' ? 'block' : 'none';
     }
 
+    window.onload = function() {
+        const welcome = document.getElementById('welcomeOverlay');
+        setTimeout(() => welcome.classList.add('show'), 50);
+        setTimeout(() => welcome.classList.remove('show'), 2050);
+
+        initMonths();
+        const savedGroup = localStorage.getItem('shaz_mess_group');
+        if (savedGroup) document.getElementById('groupName').value = savedGroup;
+
+        const savedTab2 = localStorage.getItem('shaz_tab2_name');
+        if (savedTab2) document.getElementById('tab2-label').innerText = savedTab2;
+
+        loadMembers();
+    };
+
     function openEditTabModal(e) {
         e.stopPropagation();
-        document.getElementById('editTabInput').value = secondTabName;
+        document.getElementById('newTabNameInput').value = document.getElementById('tab2-label').innerText;
         document.getElementById('editTabModal').style.display = 'flex';
-        setTimeout(() => document.getElementById('editTabInput').focus(), 100);
     }
 
     function closeEditTabModal(e) {
@@ -575,32 +582,14 @@
         }
     }
 
-    function saveSecondTabName() {
-        const val = document.getElementById('editTabInput').value.trim();
+    function saveTabName() {
+        const val = document.getElementById('newTabNameInput').value.trim();
         if (val) {
-            secondTabName = val;
-            document.getElementById('water-tab-label').innerText = secondTabName;
-            localStorage.setItem('shaz_second_tab_name', secondTabName);
+            document.getElementById('tab2-label').innerText = val;
+            localStorage.setItem('shaz_tab2_name', val);
         }
         closeEditTabModal();
     }
-
-    window.onload = function() {
-        const welcome = document.getElementById('welcomeOverlay');
-        setTimeout(() => welcome.classList.add('show'), 50);
-        setTimeout(() => welcome.classList.remove('show'), 2050);
-
-        const savedSecondTab = localStorage.getItem('shaz_second_tab_name');
-        if (savedSecondTab) {
-            secondTabName = savedSecondTab;
-            document.getElementById('water-tab-label').innerText = secondTabName;
-        }
-
-        initMonths();
-        const savedGroup = localStorage.getItem('shaz_mess_group');
-        if (savedGroup) document.getElementById('groupName').value = savedGroup;
-        loadMembers();
-    };
 
     function initMonths() {
         const select = document.getElementById('monthSelect');
@@ -663,6 +652,14 @@
             addMemberRow('', defDays, '', false);
             addMemberRow('', defDays, '', false);
         }
+        updateSerialNumbers();
+    }
+
+    function updateSerialNumbers() {
+        const slElements = document.querySelectorAll('.sl-no');
+        slElements.forEach((el, index) => {
+            el.innerText = index + 1;
+        });
     }
 
     function addMemberRow(name = '', days = null, paid = '', shouldSave = true) {
@@ -670,17 +667,20 @@
         const div = document.createElement('div');
         div.className = 'member-row';
         div.innerHTML = `
+            <div class="sl-no"></div>
             <input type="text" class="m-name" placeholder="Member Name" value="${name}" oninput="autoSaveMembers()">
             <input type="number" class="m-days" placeholder="Days" value="${defDays}">
             <input type="number" class="m-paid" step="0.01" placeholder="0.00" value="${paid}">
             <button class="btn-del" onclick="removeRow(this)">✕</button>
         `;
         document.getElementById('members-list').appendChild(div);
+        updateSerialNumbers();
         if (shouldSave) autoSaveMembers();
     }
 
     function removeRow(btn) {
         btn.parentElement.remove();
+        updateSerialNumbers();
         autoSaveMembers();
     }
 
@@ -697,6 +697,76 @@
         document.getElementById('report-wrapper').style.display = 'none';
     }
 
+    /* Smart Backup (Share to WhatsApp Self-Chat / Drive or Save) */
+    async function backupData() {
+        const groupName = document.getElementById('groupName').value.trim() || 'Shaz_Mess';
+        const data = {
+            groupName: localStorage.getItem('shaz_mess_group') || '',
+            tab2Name: localStorage.getItem('shaz_tab2_name') || 'Water',
+            messMembers: JSON.parse(localStorage.getItem('shaz_members_mess') || '[]'),
+            waterMembers: JSON.parse(localStorage.getItem('shaz_members_water') || '[]')
+        };
+        const jsonStr = JSON.stringify(data, null, 2);
+        const fileName = `${groupName.replace(/\s+/g, '_')}_Backup.json`;
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const file = new File([blob], fileName, { type: 'application/json' });
+
+        closeHelpModal();
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+                await navigator.share({
+                    files: [file],
+                    title: 'Mess Data Backup',
+                    text: 'Save this backup file to your WhatsApp Self-Chat or Google Drive.'
+                });
+                return;
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+            }
+        }
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        showNotice("Backup file saved to your Downloads folder!", "Backup Complete");
+    }
+
+    function restoreData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (data.groupName !== undefined) {
+                    localStorage.setItem('shaz_mess_group', data.groupName);
+                    document.getElementById('groupName').value = data.groupName;
+                }
+                if (data.tab2Name) {
+                    localStorage.setItem('shaz_tab2_name', data.tab2Name);
+                    document.getElementById('tab2-label').innerText = data.tab2Name;
+                }
+                if (Array.isArray(data.messMembers)) {
+                    localStorage.setItem('shaz_members_mess', JSON.stringify(data.messMembers));
+                }
+                if (Array.isArray(data.waterMembers)) {
+                    localStorage.setItem('shaz_members_water', JSON.stringify(data.waterMembers));
+                }
+                loadMembers();
+                closeHelpModal();
+                showNotice("Your saved names and group details have been restored!", "Restore Successful");
+            } catch (err) {
+                showNotice("Invalid backup file selected. Please select a valid .json backup file.", "Restore Failed");
+            }
+            event.target.value = '';
+        };
+        reader.readAsText(file);
+    }
+
     function calculate() {
         const monthVal = document.getElementById('monthSelect').value;
         if (!monthVal) {
@@ -705,9 +775,8 @@
             return;
         }
 
-        const monthParts = monthVal.split('|');
-        const monthLabel = monthParts[0];
-        const maxDaysInMonth = parseInt(monthParts[1]);
+        const monthLabel = monthVal.split('|')[0];
+        const maxDaysInMonth = parseInt(monthVal.split('|')[1]);
 
         const totalInput = document.getElementById('totalAmount');
         const totalAmt = parseFloat(totalInput.value);
@@ -766,7 +835,7 @@
         }
 
         if (Math.abs(totalAmt - totalPaid) > 0.05) {
-            showNotice("Total Amount and Paid amounts do not match. Please verify your details.", "BALANCE MISMATCH");
+            showNotice("Total Amount and Paid amounts do not match. Please verify your details.", "Balance Mismatch");
             return;
         }
 
@@ -805,7 +874,7 @@
         });
 
         const group = document.getElementById('groupName').value.trim() || 'ROOM MESS ACCOUNT';
-        const activeCatName = currentTab === 'mess' ? 'MESS' : secondTabName.toUpperCase();
+        const activeCatName = currentTab === 'mess' ? 'MESS' : document.getElementById('tab2-label').innerText.toUpperCase();
 
         document.getElementById('rep-group').innerText = group.toUpperCase();
         document.getElementById('rep-cat-month').innerText = `${activeCatName} STATEMENT • ${monthLabel.toUpperCase()}`;
@@ -832,110 +901,58 @@
 
     function getFileName(ext) {
         const group = (document.getElementById('groupName').value.trim() || 'Mess').replace(/\s+/g, '_');
-        const cat = (currentTab === 'mess' ? 'Mess' : secondTabName).replace(/\s+/g, '_');
+        const activeCatName = currentTab === 'mess' ? 'Mess' : document.getElementById('tab2-label').innerText.replace(/\s+/g, '_');
         const month = document.getElementById('monthSelect').value.split('|')[0].replace(/\s+/g, '_');
-        return `${group}_${cat}_${month}.${ext}`;
+        return `${group}_${activeCatName}_${month}.${ext}`;
     }
 
-    async function shareOrDownloadFile(blob, fileName, mimeType) {
-        const file = new File([blob], fileName, { type: mimeType });
+    async function shareOrDownloadFile(blob, fileName, title) {
+        const file = new File([blob], fileName, { type: blob.type });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
                 await navigator.share({
                     files: [file],
-                    title: fileName
+                    title: title
                 });
                 return;
             } catch (err) {
                 if (err.name === 'AbortError') return;
             }
         }
-        // Fallback download if direct share is unsupported
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        link.href = url;
         link.download = fileName;
+        link.href = url;
         link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        URL.revokeObjectURL(url);
     }
 
-    function shareReport(type) {
+    function exportJPG() {
         closeShareModal();
         const reportBox = document.getElementById('report-box');
         html2canvas(reportBox, { scale: 3, backgroundColor: '#ffffff' }).then(canvas => {
-            if (type === 'jpg') {
-                canvas.toBlob(blob => {
-                    shareOrDownloadFile(blob, getFileName('jpg'), 'image/jpeg');
-                }, 'image/jpeg', 0.98);
-            } else {
-                const imgData = canvas.toDataURL('image/jpeg', 0.98);
-                const { jsPDF } = window.jspdf;
-                const pdf = new jsPDF('p', 'mm', 'a4');
-                const pageWidth = pdf.internal.pageSize.getWidth();
-                const margin = 15;
-                const imgWidth = pageWidth - (margin * 2);
-                const imgHeight = (canvas.height * imgWidth) / canvas.width;
-                
-                pdf.addImage(imgData, 'JPEG', margin, 15, imgWidth, imgHeight);
-                const pdfBlob = pdf.output('blob');
-                shareOrDownloadFile(pdfBlob, getFileName('pdf'), 'application/pdf');
-            }
+            canvas.toBlob(blob => {
+                shareOrDownloadFile(blob, getFileName('jpg'), 'Mess Statement JPG');
+            }, 'image/jpeg', 0.98);
         });
     }
 
-    // Backup & Restore Functions
-    function backupData() {
-        const data = {
-            groupName: localStorage.getItem('shaz_mess_group') || '',
-            secondTabName: localStorage.getItem('shaz_second_tab_name') || 'Water',
-            messMembers: JSON.parse(localStorage.getItem('shaz_members_mess') || '[]'),
-            waterMembers: JSON.parse(localStorage.getItem('shaz_members_water') || '[]')
-        };
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const groupPrefix = (data.groupName.trim() || 'Shaz_Mess').replace(/\s+/g, '_');
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${groupPrefix}_Backup.json`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function triggerRestore() {
-        document.getElementById('restoreFileInput').click();
-    }
-
-    function restoreData(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            try {
-                const data = JSON.parse(e.target.result);
-                if (data.groupName !== undefined) {
-                    localStorage.setItem('shaz_mess_group', data.groupName);
-                    document.getElementById('groupName').value = data.groupName;
-                }
-                if (data.secondTabName) {
-                    secondTabName = data.secondTabName;
-                    localStorage.setItem('shaz_second_tab_name', secondTabName);
-                    document.getElementById('water-tab-label').innerText = secondTabName;
-                }
-                if (Array.isArray(data.messMembers)) {
-                    localStorage.setItem('shaz_members_mess', JSON.stringify(data.messMembers));
-                }
-                if (Array.isArray(data.waterMembers)) {
-                    localStorage.setItem('shaz_members_water', JSON.stringify(data.waterMembers));
-                }
-                loadMembers();
-                closeHelpModal();
-                showNotice("Backup data restored successfully!", "Restored");
-            } catch (err) {
-                showNotice("Invalid backup file selected.", "Restore Failed");
-            }
-            event.target.value = '';
-        };
-        reader.readAsText(file);
+    function exportPDF() {
+        closeShareModal();
+        const reportBox = document.getElementById('report-box');
+        html2canvas(reportBox, { scale: 3, backgroundColor: '#ffffff' }).then(canvas => {
+            const imgData = canvas.toDataURL('image/jpeg', 0.98);
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const margin = 15;
+            const imgWidth = pageWidth - (margin * 2);
+            const imgHeight = (canvas.height * imgWidth) / canvas.width;
+            
+            pdf.addImage(imgData, 'JPEG', margin, 15, imgWidth, imgHeight);
+            const pdfBlob = pdf.output('blob');
+            shareOrDownloadFile(pdfBlob, getFileName('pdf'), 'Mess Statement PDF');
+        });
     }
 </script>
 
