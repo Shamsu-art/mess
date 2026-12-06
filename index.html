@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sha'z, Smart Calculation</title>
+    <title>SHA'Z MESS - Smart Calculation</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
@@ -24,34 +24,34 @@
         .app-container { max-width: 480px; margin: auto; }
         
         /* Navy Blue Top Headline Banner */
-        .app-banner {
+        .navy-header {
             background: linear-gradient(135deg, #0f172a, #1e3a8a);
-            color: #ffffff;
-            padding: 16px 18px;
             border-radius: 14px;
+            padding: 15px 18px;
             margin-bottom: 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
         }
-        .app-banner-text h1 {
-            margin: 0;
+        .header-titles {
+            text-align: left;
+        }
+        .header-main {
+            color: #ffffff;
             font-size: 20px;
             font-weight: 900;
-            letter-spacing: 0.6px;
-            text-transform: uppercase;
-            color: #ffffff;
+            letter-spacing: 0.8px;
+            line-height: 1.2;
         }
-        .app-banner-text span {
-            display: block;
+        .header-sub {
+            color: #93c5fd;
             font-size: 12px;
-            font-weight: 500;
-            color: #bfdbfe;
+            font-weight: 600;
+            letter-spacing: 0.4px;
             margin-top: 2px;
-            letter-spacing: 0.3px;
         }
-        .help-icon-btn {
+        .help-circle-btn {
             width: 34px;
             height: 34px;
             border-radius: 50%;
@@ -59,13 +59,17 @@
             color: #1e3a8a;
             border: none;
             font-weight: 900;
-            font-size: 17px;
+            font-size: 18px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
             flex-shrink: 0;
+            transition: transform 0.15s;
+        }
+        .help-circle-btn:active {
+            transform: scale(0.92);
         }
 
         /* 2 Second Center Welcome Card */
@@ -80,11 +84,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 3000;
+            z-index: 4000;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.3s ease;
-            padding: 20px;
+            transition: opacity 0.35s ease;
         }
         .welcome-overlay.show {
             opacity: 1;
@@ -93,41 +96,51 @@
         .welcome-card {
             background: linear-gradient(135deg, #0f172a, #1e3a8a);
             color: #ffffff;
-            padding: 28px 24px;
+            padding: 28px 32px;
             border-radius: 18px;
             text-align: center;
-            width: 100%;
-            max-width: 320px;
-            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.45);
+            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.5);
             border: 1px solid rgba(255, 255, 255, 0.2);
             transform: scale(0.9);
-            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 90%;
         }
         .welcome-overlay.show .welcome-card {
             transform: scale(1);
         }
-        .welcome-card .w-top {
+        .welcome-top {
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 800;
             letter-spacing: 2px;
             color: #93c5fd;
             text-transform: uppercase;
             margin-bottom: 6px;
         }
-        .welcome-card .w-main {
-            font-size: 21px;
-            font-weight: 800;
+        .welcome-title {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
             color: #ffffff;
-            letter-spacing: 0.4px;
-            line-height: 1.3;
         }
 
         .card { background: var(--card); border-radius: 14px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 14px; }
         
-        /* Tabs */
-        .tabs { display: flex; background: #e2e8f0; border-radius: 10px; padding: 4px; margin-bottom: 14px; }
-        .tab { flex: 1; text-align: center; padding: 10px; font-weight: 700; font-size: 14px; border-radius: 8px; cursor: pointer; color: var(--muted); transition: 0.2s; }
+        /* Tabs with Edit Option on Second Tab */
+        .tabs { display: flex; background: #e2e8f0; border-radius: 10px; padding: 4px; margin-bottom: 14px; gap: 4px; }
+        .tab { flex: 1; text-align: center; padding: 10px 8px; font-weight: 700; font-size: 14px; border-radius: 8px; cursor: pointer; color: var(--muted); transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .tab.active { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(30, 58, 138, 0.3); }
+        .edit-tab-icon {
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.22);
+            padding: 2px 6px;
+            border-radius: 5px;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+        .tab:not(.active) .edit-tab-icon {
+            background: rgba(15, 23, 42, 0.08);
+            color: var(--text);
+        }
 
         /* Form Inputs */
         .form-group { margin-bottom: 12px; }
@@ -209,13 +222,15 @@
             background: linear-gradient(135deg, #0f172a, #1e3a8a);
             color: #ffffff;
             width: 100%;
-            max-width: 345px;
+            max-width: 360px;
             border-radius: 16px;
-            padding: 22px 20px;
+            padding: 20px 18px;
             text-align: center;
             box-shadow: 0 12px 30px rgba(15, 23, 42, 0.45);
             border: 1px solid rgba(255, 255, 255, 0.15);
             animation: popIn 0.2s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
         }
         .custom-alert-box h4 {
             margin: 0 0 10px;
@@ -232,17 +247,74 @@
             color: #f8fafc;
             font-weight: 500;
         }
+
+        /* Language Switch inside Help */
+        .lang-switch {
+            display: flex;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            padding: 3px;
+            margin-bottom: 14px;
+        }
+        .lang-btn {
+            flex: 1;
+            padding: 6px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            background: transparent;
+            color: #cbd5e1;
+            transition: 0.2s;
+        }
+        .lang-btn.active {
+            background: #ffffff;
+            color: #0f172a;
+        }
+
         .help-steps {
             text-align: left;
-            font-size: 13px;
+            font-size: 12.5px;
             color: #e2e8f0;
-            margin: 0 0 18px;
+            margin: 0 0 14px;
             padding-left: 18px;
-            line-height: 1.6;
+            line-height: 1.55;
         }
-        .help-steps li {
-            margin-bottom: 6px;
+        .help-steps li { margin-bottom: 6px; }
+
+        /* Backup & Restore Section inside Help */
+        .backup-section {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 12px;
         }
+        .backup-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #93c5fd;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 0.4px;
+        }
+        .backup-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .btn-bk {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            padding: 8px 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
         .btn-alert-ok {
             background: #ffffff;
             color: #0f172a;
@@ -260,11 +332,22 @@
             color: #ffffff;
             text-decoration: none;
             border-radius: 10px;
-            padding: 11px 16px;
-            font-size: 14px;
+            padding: 10px 16px;
+            font-size: 13.5px;
             font-weight: 800;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
+        }
+        .edit-input-box {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #93c5fd;
+            font-size: 15px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 14px;
+            color: #0f172a;
         }
     </style>
 </head>
@@ -272,24 +355,27 @@
 
 <div id="welcomeOverlay" class="welcome-overlay">
     <div class="welcome-card">
-        <div class="w-top">Welcome</div>
-        <div class="w-main">Sha'z Smart Calculation</div>
+        <div class="welcome-top">WELCOME</div>
+        <div class="welcome-title">Sha'z Smart Calculation</div>
     </div>
 </div>
 
 <div class="app-container">
-    <div class="app-banner">
-        <div class="app-banner-text">
-            <h1>SHA'Z </h1>
-            <span>Smart Calculation</span>
+    <div class="navy-header">
+        <div class="header-titles">
+            <div class="header-main">SHA'Z MESS</div>
+            <div class="header-sub">Smart Calculation</div>
         </div>
-        <button class="help-icon-btn" onclick="openHelpModal()" title="Help">?</button>
+        <button class="help-circle-btn" onclick="openHelpModal()" title="Help">?</button>
     </div>
 
     <div class="card">
         <div class="tabs">
             <div class="tab active" id="tab-mess" onclick="switchTab('mess')">Mess</div>
-            <div class="tab" id="tab-water" onclick="switchTab('water')">Water</div>
+            <div class="tab" id="tab-water" onclick="switchTab('water')">
+                <span id="water-tab-label">Water</span>
+                <span class="edit-tab-icon" onclick="openEditTabModal(event)" title="Edit Category Name">✎</span>
+            </div>
         </div>
 
         <div class="form-group">
@@ -359,7 +445,7 @@
             <div class="rep-footer-strip"></div>
         </div>
 
-        <button class="btn btn-share" onclick="openShareModal()">Share / Download Report</button>
+        <button class="btn btn-share" onclick="openShareModal()">Share Report</button>
     </div>
 
     <div class="designer-credit">
@@ -367,28 +453,67 @@
     </div>
 </div>
 
+<!-- Direct Share / Export Modal -->
 <div class="modal-overlay" id="shareModal" onclick="closeShareModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
-        <h3>Export Statement</h3>
-        <p>Choose a format to save or share</p>
+        <h3>Share Statement</h3>
+        <p>Choose format to share directly on WhatsApp</p>
         <div class="modal-btns">
-            <button class="btn btn-jpg" onclick="exportJPG()">Save as JPG</button>
-            <button class="btn btn-pdf" onclick="exportPDF()">Save as PDF</button>
+            <button class="btn btn-jpg" onclick="shareReport('jpg')">Share JPG</button>
+            <button class="btn btn-pdf" onclick="shareReport('pdf')">Share PDF</button>
         </div>
         <button class="btn btn-cancel" onclick="closeShareModal()">Cancel</button>
     </div>
 </div>
 
+<!-- Edit Second Tab Name Modal -->
+<div class="modal-overlay" id="editTabModal" onclick="closeEditTabModal(event)">
+    <div class="custom-alert-box" onclick="event.stopPropagation()">
+        <h4>Edit Category Name</h4>
+        <p style="font-size:12px; margin-bottom:10px;">Change "Water" to Gas, WiFi, Rent, etc.</p>
+        <input type="text" id="editTabInput" class="edit-input-box" placeholder="Enter category name" maxlength="15">
+        <div class="modal-btns">
+            <button class="btn-alert-ok" style="background:#cbd5e1;" onclick="closeEditTabModal()">Cancel</button>
+            <button class="btn-alert-ok" onclick="saveSecondTabName()">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Help Modal with English / Malayalam Switch & Backup/Restore -->
 <div class="modal-overlay" id="helpModal" onclick="closeHelpModal(event)">
     <div class="custom-alert-box" onclick="event.stopPropagation()">
-        <h4>How to Use & Support</h4>
-        <ul class="help-steps">
-            <li>Select <b>Mess</b> or <b>Water</b> tab and enter your Group Name.</li>
+        <h4>Help & Support</h4>
+        
+        <div class="lang-switch">
+            <button class="lang-btn active" id="btn-lang-en" onclick="setHelpLang('en')">English</button>
+            <button class="lang-btn" id="btn-lang-ml" onclick="setHelpLang('ml')">മലയാളം</button>
+        </div>
+
+        <ul class="help-steps" id="help-en">
+            <li>Select <b>Mess</b> or the second tab (tap <b>✎</b> to rename Water to Gas/WiFi) and enter your Group Name.</li>
             <li>Choose the <b>Month</b> and enter the <b>Total Amount</b>.</li>
             <li>Enter member names, days stayed, and paid amounts (names auto-save on your phone).</li>
             <li><b>Important:</b> Calculate at the <b>end of the month</b> (or close the account up to that specific date for everyone together) for 100% accurate results.</li>
-            <li>Tap <b>Calculate Statement</b> and export as JPG or PDF.</li>
+            <li>Tap <b>Calculate Statement</b> and share directly as JPG or PDF.</li>
         </ul>
+
+        <ul class="help-steps" id="help-ml" style="display:none;">
+            <li><b>Mess</b> അല്ലെങ്കിൽ രണ്ടാമത്തെ ടാബ് തിരഞ്ഞെടുക്കുക (<b>✎</b> അമർത്തി Water എന്നത് Gas/WiFi എന്നിങ്ങനെ മാറ്റാം).</li>
+            <li><b>Month</b> തിരഞ്ഞെടുത്ത ശേഷം ആകെ ചെലവായ <b>Total Amount</b> നൽകുക.</li>
+            <li>മെമ്പർമാരുടെ പേര്, നിന്ന ദിവസങ്ങൾ, വാങ്ങിയ തുക (Paid) എന്നിവ നൽകുക (പേരുകൾ ഫോണിൽ തനിയെ സേവ് ആകും).</li>
+            <li><b>പ്രധാന ശ്രദ്ധയ്ക്ക്:</b> കൃത്യമായ കണക്ക് ലഭിക്കാൻ <b>മാസാവസാനമോ</b> അല്ലെങ്കിൽ ആ പ്രത്യേക തീയതി വരെ എല്ലാവരുടെയും കണക്ക് ഒരുമിച്ച് ക്ലോസ് ചെയ്തോ വേണം കണക്ക് കൂട്ടാൻ.</li>
+            <li><b>Calculate Statement</b> അമർത്തി നേരിട്ട് JPG അല്ലെങ്കിൽ PDF ആയി വാട്സാപ്പിൽ ഷെയർ ചെയ്യാം.</li>
+        </ul>
+
+        <div class="backup-section">
+            <div class="backup-title">Backup & Restore Data</div>
+            <div class="backup-btns">
+                <button class="btn-bk" onclick="backupData()">⬇ Backup Data</button>
+                <button class="btn-bk" onclick="triggerRestore()">⬆ Restore Data</button>
+            </div>
+            <input type="file" id="restoreFileInput" accept=".json" style="display:none;" onchange="restoreData(event)">
+        </div>
+
         <a href="https://wa.me/971545429409?text=Mess%20Calculation" target="_blank" class="btn-wa-help">
             WhatsApp Support
         </a>
@@ -396,6 +521,7 @@
     </div>
 </div>
 
+<!-- Custom Navy Blue Alert Modal -->
 <div class="modal-overlay" id="customAlertModal" onclick="closeCustomAlert()">
     <div class="custom-alert-box" onclick="event.stopPropagation()">
         <h4 id="alertTitle">Notice</h4>
@@ -406,6 +532,7 @@
 
 <script>
     let currentTab = 'mess';
+    let secondTabName = 'Water';
     const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
     function showNotice(msg, title = "Attention") {
@@ -428,10 +555,46 @@
         }
     }
 
+    function setHelpLang(lang) {
+        document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+        document.getElementById('btn-lang-ml').classList.toggle('active', lang === 'ml');
+        document.getElementById('help-en').style.display = lang === 'en' ? 'block' : 'none';
+        document.getElementById('help-ml').style.display = lang === 'ml' ? 'block' : 'none';
+    }
+
+    function openEditTabModal(e) {
+        e.stopPropagation();
+        document.getElementById('editTabInput').value = secondTabName;
+        document.getElementById('editTabModal').style.display = 'flex';
+        setTimeout(() => document.getElementById('editTabInput').focus(), 100);
+    }
+
+    function closeEditTabModal(e) {
+        if (!e || e.target.id === 'editTabModal') {
+            document.getElementById('editTabModal').style.display = 'none';
+        }
+    }
+
+    function saveSecondTabName() {
+        const val = document.getElementById('editTabInput').value.trim();
+        if (val) {
+            secondTabName = val;
+            document.getElementById('water-tab-label').innerText = secondTabName;
+            localStorage.setItem('shaz_second_tab_name', secondTabName);
+        }
+        closeEditTabModal();
+    }
+
     window.onload = function() {
         const welcome = document.getElementById('welcomeOverlay');
         setTimeout(() => welcome.classList.add('show'), 50);
         setTimeout(() => welcome.classList.remove('show'), 2050);
+
+        const savedSecondTab = localStorage.getItem('shaz_second_tab_name');
+        if (savedSecondTab) {
+            secondTabName = savedSecondTab;
+            document.getElementById('water-tab-label').innerText = secondTabName;
+        }
 
         initMonths();
         const savedGroup = localStorage.getItem('shaz_mess_group');
@@ -542,8 +705,9 @@
             return;
         }
 
-        const monthLabel = monthVal.split('|')[0];
-        const maxDaysInMonth = parseInt(monthVal.split('|')[1]);
+        const monthParts = monthVal.split('|');
+        const monthLabel = monthParts[0];
+        const maxDaysInMonth = parseInt(monthParts[1]);
 
         const totalInput = document.getElementById('totalAmount');
         const totalAmt = parseFloat(totalInput.value);
@@ -597,7 +761,7 @@
         }
 
         if (totalPaid === 0) {
-            showNotice("No paid amounts entered! Please verify your details.", "Paid Amount Missing");
+            showNotice("No paid amounts entered! Please enter who paid the bill so the final balance equals 0.", "Paid Amount Missing");
             return;
         }
 
@@ -641,9 +805,10 @@
         });
 
         const group = document.getElementById('groupName').value.trim() || 'ROOM MESS ACCOUNT';
+        const activeCatName = currentTab === 'mess' ? 'MESS' : secondTabName.toUpperCase();
 
         document.getElementById('rep-group').innerText = group.toUpperCase();
-        document.getElementById('rep-cat-month').innerText = `${currentTab.toUpperCase()} STATEMENT • ${monthLabel.toUpperCase()}`;
+        document.getElementById('rep-cat-month').innerText = `${activeCatName} STATEMENT • ${monthLabel.toUpperCase()}`;
         document.getElementById('rep-total').innerText = totalAmt.toFixed(2);
         document.getElementById('rep-rate').innerText = perDay.toFixed(2);
 
@@ -667,36 +832,110 @@
 
     function getFileName(ext) {
         const group = (document.getElementById('groupName').value.trim() || 'Mess').replace(/\s+/g, '_');
+        const cat = (currentTab === 'mess' ? 'Mess' : secondTabName).replace(/\s+/g, '_');
         const month = document.getElementById('monthSelect').value.split('|')[0].replace(/\s+/g, '_');
-        return `${group}_${currentTab}_${month}.${ext}`;
+        return `${group}_${cat}_${month}.${ext}`;
     }
 
-    function exportJPG() {
+    async function shareOrDownloadFile(blob, fileName, mimeType) {
+        const file = new File([blob], fileName, { type: mimeType });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+                await navigator.share({
+                    files: [file],
+                    title: fileName
+                });
+                return;
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+            }
+        }
+        // Fallback download if direct share is unsupported
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function shareReport(type) {
         closeShareModal();
         const reportBox = document.getElementById('report-box');
         html2canvas(reportBox, { scale: 3, backgroundColor: '#ffffff' }).then(canvas => {
-            const link = document.createElement('a');
-            link.download = getFileName('jpg');
-            link.href = canvas.toDataURL('image/jpeg', 0.98);
-            link.click();
+            if (type === 'jpg') {
+                canvas.toBlob(blob => {
+                    shareOrDownloadFile(blob, getFileName('jpg'), 'image/jpeg');
+                }, 'image/jpeg', 0.98);
+            } else {
+                const imgData = canvas.toDataURL('image/jpeg', 0.98);
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const margin = 15;
+                const imgWidth = pageWidth - (margin * 2);
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                pdf.addImage(imgData, 'JPEG', margin, 15, imgWidth, imgHeight);
+                const pdfBlob = pdf.output('blob');
+                shareOrDownloadFile(pdfBlob, getFileName('pdf'), 'application/pdf');
+            }
         });
     }
 
-    function exportPDF() {
-        closeShareModal();
-        const reportBox = document.getElementById('report-box');
-        html2canvas(reportBox, { scale: 3, backgroundColor: '#ffffff' }).then(canvas => {
-            const imgData = canvas.toDataURL('image/jpeg', 0.98);
-            const { jsPDF } = window.jspdf;
-            const pdf = new jsPDF('p', 'mm', 'a4');
-            const pageWidth = pdf.internal.pageSize.getWidth();
-            const margin = 15;
-            const imgWidth = pageWidth - (margin * 2);
-            const imgHeight = (canvas.height * imgWidth) / canvas.width;
-            
-            pdf.addImage(imgData, 'JPEG', margin, 15, imgWidth, imgHeight);
-            pdf.save(getFileName('pdf'));
-        });
+    // Backup & Restore Functions
+    function backupData() {
+        const data = {
+            groupName: localStorage.getItem('shaz_mess_group') || '',
+            secondTabName: localStorage.getItem('shaz_second_tab_name') || 'Water',
+            messMembers: JSON.parse(localStorage.getItem('shaz_members_mess') || '[]'),
+            waterMembers: JSON.parse(localStorage.getItem('shaz_members_water') || '[]')
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const groupPrefix = (data.groupName.trim() || 'Shaz_Mess').replace(/\s+/g, '_');
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${groupPrefix}_Backup.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function triggerRestore() {
+        document.getElementById('restoreFileInput').click();
+    }
+
+    function restoreData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (data.groupName !== undefined) {
+                    localStorage.setItem('shaz_mess_group', data.groupName);
+                    document.getElementById('groupName').value = data.groupName;
+                }
+                if (data.secondTabName) {
+                    secondTabName = data.secondTabName;
+                    localStorage.setItem('shaz_second_tab_name', secondTabName);
+                    document.getElementById('water-tab-label').innerText = secondTabName;
+                }
+                if (Array.isArray(data.messMembers)) {
+                    localStorage.setItem('shaz_members_mess', JSON.stringify(data.messMembers));
+                }
+                if (Array.isArray(data.waterMembers)) {
+                    localStorage.setItem('shaz_members_water', JSON.stringify(data.waterMembers));
+                }
+                loadMembers();
+                closeHelpModal();
+                showNotice("Backup data restored successfully!", "Restored");
+            } catch (err) {
+                showNotice("Invalid backup file selected.", "Restore Failed");
+            }
+            event.target.value = '';
+        };
+        reader.readAsText(file);
     }
 </script>
 
